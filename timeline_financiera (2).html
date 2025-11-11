@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Línea de Tiempo Financiera - Marco</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0a0a;
+            color: #e0e0e0;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #00d4ff;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            text-shadow: 0 0 20px rgba(0, 212, 255, 0.6);
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 20px rgba(0, 212, 255, 0.6); }
+            50% { text-shadow: 0 0 30px rgba(0, 212, 255, 1); }
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 30px;
+            font-size: 1em;
+        }
+
+        .controls {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 2px solid #00d4ff;
+            box-shadow: 0 10px 40px rgba(0, 212, 255, 0.2);
+        }
+
+        .current-date {
+            text-align: center;
+            font-size: 2em;
+            font-weight: bold;
+            color: #feca57;
+            margin-bottom: 20px;
+            text-shadow: 0 0 15px rgba(254, 202, 87, 0.6);
+        }
+
+        .slider-container {
+            margin: 20px 0;
+        }
+
+        .timeline-slider {
+            width: 100%;
+            height: 12px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: linear-gradient(90deg, #ff6b6b 0%, #4ecdc4 50%, #45b7d1 100%);
+            outline: none;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(0, 212, 255, 0.3);
+        }
+
+        .timeline-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 30px;
+            height: 30px;
+            background: #ffffff;
+            border: 4px solid #00d4ff;
+            border-radius: 50%;
+            cursor: grab;
+            box-shadow: 0 0 25px rgba(0, 212, 255, 1);
+            transition: all 0.2s;
+        }
+
+        .timeline-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 35px rgba(0, 212, 255, 1);
+        }
+
+        .timeline-slider::-webkit-slider-thumb:active {
+            cursor: grabbing;
+            transform: scale(1.3);
+        }
+
+        .timeline-slider::-moz-range-thumb {
+            width: 30px;
+            height: 30px;
+            background: #ffffff;
+            border: 4px solid #00d4ff;
+            border-radius: 50%;
+            cursor: grab;
+            box-shadow: 0 0 25px rgba(0, 212, 255, 1);
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: linear-gradient(135deg, #00d4ff 0%, #4ecdc4 100%);
+            color: #000;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(0, 212, 255, 0.4);
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.6);
+        }
+
+        .nav-btn:active {
+            transform: translateY(-2px);
+        }
+
+        .timeline-visual {
+            background: linear-gradient(180deg, #1a1a1a 0%, #0f0f0f 100%);
+            border-radius: 20px;
+            padding: 50px 30px;
+            margin: 30px 0;
+            min-height: 300px;
+            position: relative;
+            border: 2px solid #333;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .month-bars {
+            display: flex;
+            height: 60px;
+            border-radius: 30px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            margin-bottom: 40px;
+        }
+
+        .month-bar {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.1em;
+            color: #000;
+            text-shadow: 1px 1px 2px rgba(255,255,255,0.3);
+            transition: all 0.3s;
+            cursor: pointer;
+            border-right: 2px solid #000;
+        }
+
+        .month-bar:last-child {
+            border-right: none;
+        }
+
+        .month-bar:hover {
+            transform: scale(1.05);
+            z-index: 10;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .partition-days {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .partition-day {
+            background: linear-gradient(135deg, #ff6b6b 0%, #feca57 100%);
+            color: #000;
+            padding: 20px 30px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 1.3em;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 20px rgba(255, 107, 107, 0.4);
+            border: 3px solid #fff;
+        }
+
+        .partition-day:hover {
+            transform: translateY(-5px) scale(1.1);
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.6);
+        }
+
+        .partition-day.active {
+            background: linear-gradient(135deg, #feca57 0%, #ff6b6b 100%);
+            box-shadow: 0 0 40px rgba(254, 202, 87, 0.8);
+            transform: scale(1.15);
+        }
+
+        .info-panel {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(20, 20, 20, 0.98);
+            border: 3px solid #00d4ff;
+            border-radius: 20px;
+            padding: 25px;
+            min-width: 350px;
+            max-width: 600px;
+            max-height: 70vh;
+            overflow-y: auto;
+            box-shadow: 0 15px 60px rgba(0, 212, 255, 0.5);
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+
+        .info-panel::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .info-panel::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 5px;
+        }
+
+        .info-panel::-webkit-scrollbar-thumb {
+            background: #00d4ff;
+            border-radius: 5px;
+        }
+
+        .info-section {
+            margin: 20px 0;
+        }
+
+        .info-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-title::before {
+            content: '';
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .info-title.entradas {
+            color: #4ecdc4;
+        }
+
+        .info-title.entradas::before {
+            background: #4ecdc4;
+            box-shadow: 0 0 10px #4ecdc4;
+        }
+
+        .info-title.salidas {
+            color: #ff6b6b;
+        }
+
+        .info-title.salidas::before {
+            background: #ff6b6b;
+            box-shadow: 0 0 10px #ff6b6b;
+        }
+
+        .info-title.acumulado {
+            color: #feca57;
+        }
+
+        .info-title.acumulado::before {
+            background: #feca57;
+            box-shadow: 0 0 10px #feca57;
+        }
+
+        .transaction {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 12px 15px;
+            margin: 8px 0;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid;
+            transition: all 0.2s;
+        }
+
+        .transaction:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .transaction.entrada {
+            border-left-color: #4ecdc4;
+        }
+
+        .transaction.salida {
+            border-left-color: #ff6b6b;
+        }
+
+        .transaction-desc {
+            flex: 1;
+            color: #ccc;
+        }
+
+        .transaction-amount {
+            font-weight: bold;
+            font-size: 1.2em;
+            margin-left: 15px;
+        }
+
+        .transaction-amount.entrada {
+            color: #4ecdc4;
+        }
+
+        .transaction-amount.salida {
+            color: #ff6b6b;
+        }
+
+        .acumulado-display {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #feca57;
+            text-align: center;
+            padding: 20px;
+            background: rgba(254, 202, 87, 0.1);
+            border-radius: 15px;
+            text-shadow: 0 0 20px rgba(254, 202, 87, 0.5);
+        }
+
+        .no-data {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            padding: 15px;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .current-date {
+                font-size: 1.3em;
+            }
+
+            .nav-btn {
+                padding: 12px 25px;
+                font-size: 1em;
+            }
+
+            .info-panel {
+                min-width: 90vw;
+                max-width: 95vw;
+            }
+
+            .partition-day {
+                padding: 15px 20px;
+                font-size: 1.1em;
+            }
+
+            .month-bar {
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Línea de Tiempo Financiera</h1>
+        <p class="subtitle">Noviembre 2025 - Marzo 2026</p>
+
+        <div class="controls">
+            <div class="current-date" id="currentDate">Cargando...</div>
+            
+            <div class="slider-container">
+                <input type="range" min="0" max="100" value="0" class="timeline-slider" id="timelineSlider">
+            </div>
+
+            <div class="nav-buttons">
+                <button class="nav-btn" id="prevBtn">⬅️ Anterior</button>
+                <button class="nav-btn" id="todayBtn">📅 Hoy</button>
+                <button class="nav-btn" id="nextBtn">Siguiente ➡️</button>
+            </div>
+        </div>
+
+        <div class="timeline-visual">
+            <div class="month-bars" id="monthBars"></div>
+            
+            <div style="text-align: center; color: #888; margin: 30px 0;">
+                <strong style="color: #00d4ff; font-size: 1.2em;">Días 5, 15 y 20 de cada mes</strong>
+            </div>
+            
+            <div class="partition-days" id="partitionDays"></div>
+        </div>
+
+        <div class="info-panel" id="infoPanel">
+            <div class="info-section">
+                <div class="info-title entradas">💰 Entradas</div>
+                <div id="entradasList"></div>
+            </div>
+
+            <div class="info-section">
+                <div class="info-title salidas">💸 Salidas</div>
+                <div id="salidasList"></div>
+            </div>
+
+            <div class="info-section">
+                <div class="info-title acumulado">📈 Acumulado</div>
+                <div class="acumulado-display" id="acumuladoDisplay">$0</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DATOS EMBEBIDOS DEL EXCEL
+        const TIMELINE_DATA = [{"fecha": "2025-11-13", "acumulado": 1090.0, "entradas": [], "salidas": []}, {"fecha": "2025-11-14", "acumulado": 1090.0, "entradas": [], "salidas": []}, {"fecha": "2025-11-15", "acumulado": 6590.0, "entradas": [{"descripcion": "CTS", "monto": 3750.0},{"descripcion": "Sueldo 15-Nov", "monto": 2900.0}], "salidas": [{"descripcion": "Comida 2# Nov", "monto": 250.0}, {"descripcion": "Recreacion Nov", "monto": 400.0},{"descripcion": "DEUDA BCP", "monto": 500.0}]}, {"fecha": "2025-11-16", "acumulado": 6590.0, "entradas": [], "salidas": []}, {"fecha": "2025-11-17", "acumulado": 7490.0, "entradas": [{"descripcion": "Shakira 15-Nov", "monto": 900.0}], "salidas": []}, {"fecha": "2025-11-18", "acumulado": 7490.0, "entradas": [], "salidas": []}, {"fecha": "2025-11-19", "acumulado": 7490.0, "entradas": [], "salidas": []}, {"fecha": "2025-11-20", "acumulado": 6885.0, "entradas": [], "salidas": [{"descripcion": "WIN nov", "monto": 130.0}, {"descripcion": "Celular Nov", "monto": 125.0}, {"descripcion": "Sunat Nov", "monto": 350.0}]}, {"fecha": "2025-11-21", "acumulado": 5275.0, "entradas": [], "salidas": [{"descripcion": "Comida 3# Nov", "monto": 250.0}, {"descripcion": "Pasaje Nov", "monto": 960.0}, {"descripcion": "Recreacion Nov", "monto": 400.0}]}, {"fecha": "2025-11-22", "acumulado": 5275.0, "entradas": [], "salidas": []}, {"fecha": "2025-11-23", "acumulado": 5275.0, "entradas": [], "salidas": []}, {"fecha": "2025-11-24", "acumulado": 5275.0, "entradas": [], "salidas": []}, {"fecha": "2025-11-25", "acumulado": 5225.0, "entradas": [], "salidas": [{"descripcion": "AGUA nov", "monto": 50.0}]}, {"fecha": "2025-11-26", "acumulado": 5225.0, "entradas": [], "salidas": []}, {"fecha": "2025-11-27", "acumulado": 5225.0, "entradas": [], "salidas": []}, {"fecha": "2025-11-28", "acumulado": 4575.0, "entradas": [], "salidas": [{"descripcion": "Comida 4# Nov", "monto": 250.0}, {"descripcion": "Recreacion Nov", "monto": 400.0}]}, {"fecha": "2025-11-29", "acumulado": 4575.0, "entradas": [], "salidas": []}, {"fecha": "2025-11-30", "acumulado": 7475.0, "entradas": [{"descripcion": "Sueldo 30-Nov", "monto": 2900.0}], "salidas": []}, {"fecha": "2025-12-01", "acumulado": 7475.0, "entradas": [], "salidas": []}, {"fecha": "2025-12-02", "acumulado": 7475.0, "entradas": [], "salidas": []}, {"fecha": "2025-12-03", "acumulado": 7475.0, "entradas": [], "salidas": []}, {"fecha": "2025-12-04", "acumulado": 7475.0, "entradas": [], "salidas": []}, {"fecha": "2025-12-05", "acumulado": 5744.32, "entradas": [{"descripcion": "AFP 1#", "monto": 5000.0}], "salidas": [{"descripcion": "Comida 1# Dic", "monto": 250.0}, {"descripcion": "BUFFY", "monto": 500.0}, {"descripcion": "Recreacion Dic", "monto": 300.0}, {"descripcion": "Regalos Dic", "monto": 700.0}, {"descripcion": "CARRO 1# BCP", "monto": 916.0}, {"descripcion": "Tarjeta BCP", "monto": 4064.68}]}, {"fecha": "2025-12-06", "acumulado": 5744.32, "entradas": [], "salidas": []}, {"fecha": "2025-12-07", "acumulado": 5744.32, "entradas": [], "salidas": []}, {"fecha": "2025-12-08", "acumulado": 5744.32, "entradas": [], "salidas": []}, {"fecha": "2025-12-09", "acumulado": 5744.32, "entradas": [], "salidas": []}, {"fecha": "2025-12-10", "acumulado": 5744.32, "entradas": [], "salidas": []}, {"fecha": "2025-12-11", "acumulado": 5744.32, "entradas": [], "salidas": []}, {"fecha": "2025-12-12", "acumulado": 5084.32, "entradas": [], "salidas": [{"descripcion": "LUZ Dic", "monto": 110.0}, {"descripcion": "Comida 2# Dic", "monto": 250.0}, {"descripcion": "Recreacion Dic", "monto": 300.0}]}, {"fecha": "2025-12-13", "acumulado": 5084.32, "entradas": [], "salidas": []}, {"fecha": "2025-12-14", "acumulado": 5084.32, "entradas": [], "salidas": []}, {"fecha": "2025-12-15", "acumulado": 10984.32, "entradas": [{"descripcion": "Grati 15-dic", "monto": 7500.0}, {"descripcion": "Sueldo 15-Dic", "monto": 2900.0}], "salidas": [{"descripcion": "Deuda BCP ", "monto": 4500.0}]}, {"fecha": "2025-12-16", "acumulado": 10984.32, "entradas": [], "salidas": []}, {"fecha": "2025-12-17", "acumulado": 10984.32, "entradas": [], "salidas": []}, {"fecha": "2025-12-18", "acumulado": 10984.32, "entradas": [], "salidas": []}, {"fecha": "2025-12-19", "acumulado": 10434.32, "entradas": [], "salidas": [{"descripcion": "Comida 3# Dic", "monto": 250.0}, {"descripcion": "Recreacion Dic", "monto": 300.0}]}, {"fecha": "2025-12-20", "acumulado": 7279.32, "entradas": [], "salidas": [{"descripcion": "WIN Dic", "monto": 130.0}, {"descripcion": "Celular Dic", "monto": 125.0}, {"descripcion": "Sunat Dic", "monto": 350.0}, {"descripcion": "Omar IPAD", "monto": 1750.0}, {"descripcion": "Pasaje Dic", "monto": 800.0}]}, {"fecha": "2025-12-21", "acumulado": 7279.32, "entradas": [], "salidas": []}, {"fecha": "2025-12-22", "acumulado": 7279.32, "entradas": [], "salidas": []}, {"fecha": "2025-12-23", "acumulado": 7279.32, "entradas": [], "salidas": []}, {"fecha": "2025-12-24", "acumulado": 7279.32, "entradas": [], "salidas": []}, {"fecha": "2025-12-25", "acumulado": 7229.32, "entradas": [], "salidas": [{"descripcion": "AGUA Dic", "monto": 50.0}]}, {"fecha": "2025-12-26", "acumulado": 6679.32, "entradas": [], "salidas": [{"descripcion": "Comida 4# Dic", "monto": 250.0}, {"descripcion": "Recreacion Dic", "monto": 300.0}]}, {"fecha": "2025-12-27", "acumulado": 6679.32, "entradas": [], "salidas": []}, {"fecha": "2025-12-28", "acumulado": 6679.32, "entradas": [], "salidas": []}, {"fecha": "2025-12-29", "acumulado": 6679.32, "entradas": [], "salidas": []}, {"fecha": "2025-12-30", "acumulado": 9579.32, "entradas": [{"descripcion": "Sueldo 30-Dic", "monto": 2900.0}], "salidas": []}, {"fecha": "2025-12-31", "acumulado": 9579.32, "entradas": [], "salidas": []}, {"fecha": "2026-01-01", "acumulado": 9579.32, "entradas": [], "salidas": []}, {"fecha": "2026-01-02", "acumulado": 9029.32, "entradas": [], "salidas": [{"descripcion": "Comida 1# Ene", "monto": 250.0}, {"descripcion": "Recreacion Ene", "monto": 300.0}]}, {"fecha": "2026-01-03", "acumulado": 9029.32, "entradas": [], "salidas": []}, {"fecha": "2026-01-04", "acumulado": 9029.32, "entradas": [], "salidas": []}, {"fecha": "2026-01-05", "acumulado": 12197.32, "entradas": [{"descripcion": "AFP 2#", "monto": 5000.0}], "salidas": [{"descripcion": "CARRO 2# BCP", "monto": 916.0}, {"descripcion": "CARRO 2# BCP", "monto": 916.0}]}, {"fecha": "2026-01-06", "acumulado": 12197.32, "entradas": [], "salidas": []}, {"fecha": "2026-01-07", "acumulado": 19697.32, "entradas": [{"descripcion": "Liquidacion", "monto": 7500.0}], "salidas": []}, {"fecha": "2026-01-08", "acumulado": 19697.32, "entradas": [], "salidas": []}, {"fecha": "2026-01-09", "acumulado": 19147.32, "entradas": [], "salidas": [{"descripcion": "Comida 2# Ene", "monto": 250.0}, {"descripcion": "Recreacion Ene", "monto": 300.0}]}, {"fecha": "2026-01-10", "acumulado": 19147.32, "entradas": [], "salidas": []}, {"fecha": "2026-01-11", "acumulado": 19147.32, "entradas": [], "salidas": []}, {"fecha": "2026-01-12", "acumulado": 19037.32, "entradas": [], "salidas": [{"descripcion": "LUZ Ene", "monto": 110.0}]}, {"fecha": "2026-01-13", "acumulado": 19037.32, "entradas": [], "salidas": []}, {"fecha": "2026-01-14", "acumulado": 19037.32, "entradas": [], "salidas": []}, {"fecha": "2026-01-15", "acumulado": 19037.32, "entradas": [], "salidas": []}, {"fecha": "2026-01-16", "acumulado": 18487.32, "entradas": [], "salidas": [{"descripcion": "Comida 3# Ene", "monto": 250.0}, {"descripcion": "Recreacion Ene", "monto": 300.0}]}, {"fecha": "2026-01-17", "acumulado": 18487.32, "entradas": [], "salidas": []}, {"fecha": "2026-01-18", "acumulado": 18487.32, "entradas": [], "salidas": []}, {"fecha": "2026-01-19", "acumulado": 18487.32, "entradas": [], "salidas": []}, {"fecha": "2026-01-20", "acumulado": 17882.32, "entradas": [], "salidas": [{"descripcion": "WIN Ene", "monto": 130.0}, {"descripcion": "Celular Ene", "monto": 125.0}, {"descripcion": "Sunat Ene", "monto": 350.0}, {"descripcion": "Pasaje Ene", "monto": 0}]}, {"fecha": "2026-01-21", "acumulado": 17882.32, "entradas": [], "salidas": []}, {"fecha": "2026-01-22", "acumulado": 17882.32, "entradas": [], "salidas": []}, {"fecha": "2026-01-23", "acumulado": 17332.32, "entradas": [], "salidas": [{"descripcion": "Comida 4# Ene", "monto": 250.0}, {"descripcion": "Recreacion Ene", "monto": 300.0}]}, {"fecha": "2026-01-24", "acumulado": 17332.32, "entradas": [], "salidas": []}, {"fecha": "2026-01-25", "acumulado": 17282.32, "entradas": [], "salidas": [{"descripcion": "AGUA Ene", "monto": 50.0}]}, {"fecha": "2026-01-26", "acumulado": 17282.32, "entradas": [], "salidas": []}, {"fecha": "2026-01-27", "acumulado": 17282.32, "entradas": [], "salidas": []}, {"fecha": "2026-01-28", "acumulado": 17282.32, "entradas": [], "salidas": []}, {"fecha": "2026-01-29", "acumulado": 17282.32, "entradas": [], "salidas": []}, {"fecha": "2026-01-30", "acumulado": 17282.32, "entradas": [], "salidas": []}, {"fecha": "2026-01-31", "acumulado": 17282.32, "entradas": [], "salidas": []}, {"fecha": "2026-02-01", "acumulado": 17282.32, "entradas": [], "salidas": []}, {"fecha": "2026-02-02", "acumulado": 17282.32, "entradas": [], "salidas": []}, {"fecha": "2026-02-03", "acumulado": 17282.32, "entradas": [], "salidas": []}, {"fecha": "2026-02-04", "acumulado": 17282.32, "entradas": [], "salidas": []}, {"fecha": "2026-02-05", "acumulado": 16366.32, "entradas": [], "salidas": [{"descripcion": "CARRO 3# BCP", "monto": 916.0}]}, {"fecha": "2026-02-06", "acumulado": 15816.32, "entradas": [], "salidas": [{"descripcion": "Comida 1# Feb", "monto": 250.0}, {"descripcion": "Recreacion Feb", "monto": 300.0}]}, {"fecha": "2026-02-07", "acumulado": 17816.32, "entradas": [{"descripcion": "AFP 3#", "monto": 2000.0}], "salidas": []}, {"fecha": "2026-02-08", "acumulado": 17816.32, "entradas": [], "salidas": []}, {"fecha": "2026-02-09", "acumulado": 17816.32, "entradas": [], "salidas": []}, {"fecha": "2026-02-10", "acumulado": 17816.32, "entradas": [], "salidas": []}, {"fecha": "2026-02-11", "acumulado": 17816.32, "entradas": [], "salidas": []}, {"fecha": "2026-02-12", "acumulado": 17706.32, "entradas": [], "salidas": [{"descripcion": "LUZ Feb", "monto": 110.0}]}, {"fecha": "2026-02-13", "acumulado": 17156.32, "entradas": [], "salidas": [{"descripcion": "Comida 2# Feb", "monto": 250.0}, {"descripcion": "Recreacion Feb", "monto": 300.0}]}, {"fecha": "2026-02-14", "acumulado": 17156.32, "entradas": [], "salidas": []}, {"fecha": "2026-02-15", "acumulado": 17156.32, "entradas": [], "salidas": []}, {"fecha": "2026-02-16", "acumulado": 17156.32, "entradas": [], "salidas": []}, {"fecha": "2026-02-17", "acumulado": 17156.32, "entradas": [], "salidas": []}, {"fecha": "2026-02-18", "acumulado": 17156.32, "entradas": [], "salidas": []}, {"fecha": "2026-02-19", "acumulado": 17156.32, "entradas": [], "salidas": []}, {"fecha": "2026-02-20", "acumulado": 16001.32, "entradas": [], "salidas": [{"descripcion": "WIN Feb", "monto": 130.0}, {"descripcion": "Celular Feb", "monto": 125.0}, {"descripcion": "Sunat Feb", "monto": 350.0}, {"descripcion": "Comida 3# Feb", "monto": 250.0}, {"descripcion": "Recreacion Feb", "monto": 300.0}]}, {"fecha": "2026-02-21", "acumulado": 16001.32, "entradas": [], "salidas": []}, {"fecha": "2026-02-22", "acumulado": 16001.32, "entradas": [], "salidas": []}, {"fecha": "2026-02-23", "acumulado": 16001.32, "entradas": [], "salidas": []}, {"fecha": "2026-02-24", "acumulado": 16001.32, "entradas": [], "salidas": []}, {"fecha": "2026-02-25", "acumulado": 15951.32, "entradas": [], "salidas": [{"descripcion": "AGUA Feb", "monto": 50.0}]}, {"fecha": "2026-02-26", "acumulado": 15951.32, "entradas": [], "salidas": []}, {"fecha": "2026-02-27", "acumulado": 15401.32, "entradas": [], "salidas": [{"descripcion": "Comida 4# Feb", "monto": 250.0}, {"descripcion": "Recreacion Feb", "monto": 300.0}]}, {"fecha": "2026-02-28", "acumulado": 15401.32, "entradas": [], "salidas": []}, {"fecha": "2026-03-01", "acumulado": 15401.32, "entradas": [], "salidas": []}];
+
+        // Colores para cada mes
+        const MONTH_COLORS = [
+            '#FF6B35', '#4ECDC4', '#F7B731', '#5F27CD',
+            '#00D2D3', '#FF6348', '#2ECC71', '#3498DB',
+            '#E74C3C', '#F39C12', '#9B59B6', '#1ABC9C'
+        ];
+
+        let currentIndex = 0;
+
+        function formatCurrency(value) {
+            return '$' + value.toLocaleString('es-PE', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        }
+
+        function updateDisplay(index) {
+            if (index < 0) index = 0;
+            if (index >= TIMELINE_DATA.length) index = TIMELINE_DATA.length - 1;
+            
+            currentIndex = index;
+            const data = TIMELINE_DATA[index];
+            const fecha = new Date(data.fecha + 'T00:00:00');
+            
+            // Actualizar fecha
+            document.getElementById('currentDate').textContent = fecha.toLocaleDateString('es', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            
+            // Actualizar slider
+            document.getElementById('timelineSlider').value = index;
+            
+            // Actualizar entradas
+            const entradasList = document.getElementById('entradasList');
+            if (data.entradas.length > 0) {
+                entradasList.innerHTML = data.entradas.map(e => `
+                    <div class="transaction entrada">
+                        <span class="transaction-desc">${e.descripcion}</span>
+                        <span class="transaction-amount entrada">+${formatCurrency(e.monto)}</span>
+                    </div>
+                `).join('');
+            } else {
+                entradasList.innerHTML = '<div class="no-data">Sin entradas este día</div>';
+            }
+            
+            // Actualizar salidas
+            const salidasList = document.getElementById('salidasList');
+            if (data.salidas.length > 0) {
+                salidasList.innerHTML = data.salidas.map(s => `
+                    <div class="transaction salida">
+                        <span class="transaction-desc">${s.descripcion}</span>
+                        <span class="transaction-amount salida">-${formatCurrency(s.monto)}</span>
+                    </div>
+                `).join('');
+            } else {
+                salidasList.innerHTML = '<div class="no-data">Sin salidas este día</div>';
+            }
+            
+            // Actualizar acumulado
+            document.getElementById('acumuladoDisplay').textContent = formatCurrency(data.acumulado);
+            
+            // Resaltar día de partición activo
+            document.querySelectorAll('.partition-day').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            const dayBtn = document.querySelector(`.partition-day[data-date="${data.fecha}"]`);
+            if (dayBtn) {
+                dayBtn.classList.add('active');
+            }
+        }
+
+        function initializeMonths() {
+            const monthsMap = {};
+            TIMELINE_DATA.forEach(item => {
+                const fecha = new Date(item.fecha + 'T00:00:00');
+                const key = `${fecha.getFullYear()}-${fecha.getMonth()}`;
+                if (!monthsMap[key]) {
+                    monthsMap[key] = {
+                        name: fecha.toLocaleDateString('es', { month: 'short', year: 'numeric' }).toUpperCase(),
+                        count: 0
+                    };
+                }
+                monthsMap[key].count++;
+            });
+            
+            const monthBars = document.getElementById('monthBars');
+            Object.entries(monthsMap).forEach(([key, data], idx) => {
+                const bar = document.createElement('div');
+                bar.className = 'month-bar';
+                bar.style.flex = data.count;
+                bar.style.background = MONTH_COLORS[idx % MONTH_COLORS.length];
+                bar.textContent = data.name;
+                monthBars.appendChild(bar);
+            });
+        }
+
+        function initializePartitionDays() {
+            const partitionDays = document.getElementById('partitionDays');
+            const days = TIMELINE_DATA.filter((item, idx) => {
+                const fecha = new Date(item.fecha + 'T00:00:00');
+                const day = fecha.getDate();
+                return day === 5 || day === 15 || day === 20;
+            });
+            
+            days.forEach((item, idx) => {
+                const fecha = new Date(item.fecha + 'T00:00:00');
+                const btn = document.createElement('button');
+                btn.className = 'partition-day';
+                btn.dataset.date = item.fecha;
+                btn.textContent = fecha.toLocaleDateString('es', { day: 'numeric', month: 'short' });
+                btn.onclick = () => {
+                    const index = TIMELINE_DATA.findIndex(d => d.fecha === item.fecha);
+                    updateDisplay(index);
+                };
+                partitionDays.appendChild(btn);
+            });
+        }
+
+        function initialize() {
+            // Configurar slider
+            const slider = document.getElementById('timelineSlider');
+            slider.max = TIMELINE_DATA.length - 1;
+            slider.addEventListener('input', (e) => {
+                updateDisplay(parseInt(e.target.value));
+            });
+            
+            // Botones de navegación
+            document.getElementById('prevBtn').onclick = () => updateDisplay(currentIndex - 1);
+            document.getElementById('nextBtn').onclick = () => updateDisplay(currentIndex + 1);
+            document.getElementById('todayBtn').onclick = () => updateDisplay(0);
+            
+            // Teclado
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowLeft') updateDisplay(currentIndex - 1);
+                if (e.key === 'ArrowRight') updateDisplay(currentIndex + 1);
+            });
+            
+            // Inicializar visuales
+            initializeMonths();
+            initializePartitionDays();
+            
+            // Mostrar primer día
+            updateDisplay(0);
+        }
+
+        // Iniciar
+        initialize();
+    </script>
+</body>
+</html>
